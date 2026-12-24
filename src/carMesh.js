@@ -1,5 +1,5 @@
 // Hero supercar mesh: lofted body, glass canopy, aero parts, lights and wheels.
-import { GeoBuilder, addBox, appendSmooth, addDiscX, addDiscZ, addMeshedRing, addAnnulusX } from './geo.js';
+import { GeoBuilder, addBox, appendSmooth, appendRaw, addDiscX, addDiscZ, addMeshedRing, addAnnulusX } from './geo.js';
 import { lerp, smoothstep } from './math.js';
 
 function appendLoft(builder, rings, colorFn, caps = true) {
