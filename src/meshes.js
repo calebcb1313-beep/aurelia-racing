@@ -2,12 +2,10 @@
 import { WORLD, terrainY, world } from './world.js';
 import { clamp } from './math.js';
 
-export { GeoBuilder, computeNormals, addBox } from './geo.js';
+// Shared helpers and mesh builders live in focused modules; re-exported here for existing imports.
+export { GeoBuilder, computeNormals, appendSmooth, appendRaw, rot3, BOX_FACES, addBox, cylinderY, addDiscX, addDiscZ, addMeshedRing, addAnnulusX } from './geo.js';
 export { buildCarMeshes } from './carMesh.js';
-export {
-  buildCypress, buildPalm, buildRock, buildUnitBox, buildLamp, buildGate,
-  buildPlaneQuad, buildBeam, buildGlowQuad, buildParticleQuad,
-} from './propMeshes.js';
+export { buildCypress, buildPalm, buildRock, buildUnitBox, buildLamp, buildGate, buildPlaneQuad, buildBeam, buildGlowQuad, buildParticleQuad } from './propMeshes.js';
 
 // ---------- terrain heights (shared by terrain & query helpers) ----------
 function sampleH(hs, i, j, n) {
