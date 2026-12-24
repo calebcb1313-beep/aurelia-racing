@@ -1,4 +1,5 @@
-// Shared geometry primitives used by the mesh builders.
+// Shared geometry builder and primitive helpers for all mesh generators.
+
 export class GeoBuilder {
   constructor() { this.pos = []; this.nrm = []; this.uv = []; this.col = []; this.idx = []; }
   add(x, y, z, nx, ny, nz, r = 1, g = 1, b = 1, a = 1, u = 0, v = 0) {
@@ -61,7 +62,7 @@ export function appendRaw(builder, pos, nrm, idx, colorFn) {
   for (let i = 0; i < idx.length; i++) builder.idx.push(base + idx[i]);
 }
 
-function rot3(x, y, z, rx = 0, ry = 0, rz = 0) {
+export function rot3(x, y, z, rx = 0, ry = 0, rz = 0) {
   if (rx) { const c = Math.cos(rx), s = Math.sin(rx); const y1 = y * c - z * s, z1 = y * s + z * c; y = y1; z = z1; }
   if (rz) { const c = Math.cos(rz), s = Math.sin(rz); const x1 = x * c - y * s, y1 = x * s + y * c; x = x1; y = y1; }
   if (ry) { const c = Math.cos(ry), s = Math.sin(ry); const x1 = x * c + z * s, z1 = -x * s + z * c; x = x1; z = z1; }
