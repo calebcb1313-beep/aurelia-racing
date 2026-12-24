@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#07131f" />
+    <meta name="description" content="AURELIA — an open-world coastal racing game with a living ocean, sunset light and touch controls." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ff7a33'/%3E%3Cpath d='M18 48 L30 16 h6 L48 48 h-7 l-2.5-7 h-11 L25 48 z M27.5 35 h7 L31 23 z' fill='%23111a24'/%3E%3C/svg%3E" />
+    <title>AURELIA — Open World Racing</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="gl" aria-label="AURELIA game view"></canvas>
+
+      <div id="hud" class="hud is-hidden">
+        <div class="hud-top">
+          <div class="hud-left">
+            <button id="pauseBtn" class="icon-btn" aria-label="Pause menu">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>
+            </button>
+            <div class="position-chip">
+              <span class="mini-label">POS</span>
+              <span id="posNow" class="pos-now">1</span><span id="posTotal" class="pos-total">/ 4</span>
+            </div>
+            <div id="fpsChip" class="fps-chip" hidden title="Frames per second">
+              <b id="fpsVal">--</b><span>FPS</span>
+            </div>
+          </div>
+          <div class="hud-center">
+            <div id="timeText" class="time">00:00.00</div>
+            <div class="race-meta">
+              <span id="cpText">CP 1 / 8</span><i></i><span id="distText">0 m</span><i></i><span id="modeText">SPRINT</span>
+            </div>
+          </div>
+          <div class="hud-right">
+            <div class="minimap-wrap">
+              <canvas id="minimap" width="360" height="360"></canvas>
+              <span class="minimap-n">N</span>
+            </div>
+            <button id="soundBtn" class="icon-btn" aria-label="Sound on or off">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5c1.6 1.8 1.6 5.2 0 7M18.6 6c3 3.2 3 8.8 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="countdown" class="countdown"></div>
+        <div id="toast" class="toast"></div>
+        <div id="hint" class="hint">W A S D <b>drive</b> &nbsp;·&nbsp; SPACE <b>drift</b> &nbsp;·&nbsp; SHIFT <b>nitro</b> &nbsp;·&nbsp; R <b>reset</b> &nbsp;·&nbsp; C <b>camera</b></div>
+
+        <div class="speedo" id="speedo">
+          <div class="gear-box"><span class="mini-label">GEAR</span><span id="gearText">1</span></div>
+          <div class="speed-main">
+            <span id="speedNum" class="speed-num">000</span>
+            <span class="speed-unit">KM/H</span>
+          </div>
+          <div class="meters">
+            <div class="meter-line"><span>RPM</span><div class="meter rpm"><i id="rpmFill"></i></div></div>
+            <div class="meter-line"><span>NITRO</span><div class="meter nitro"><i id="nitroFill"></i></div></div>
+          </div>
+        </div>
+
+        <div id="touchUI" class="touch-ui" aria-hidden="true">
+          <div class="joystick" id="joystick">
+            <div class="joy-ring"></div>
+            <div class="joy-knob" id="joyKnob">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l-5 6 5 6M15 6l5 6-5 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <span class="joy-label">STEER</span>
+          </div>
+          <div class="pedals">
+            <button class="pedal pedal-nitro" id="btnNitro" aria-label="Nitro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg><span>NITRO</span></button>
+            <button class="pedal pedal-drift" id="btnDrift" aria-label="Drift"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16c5-1 6-8 12-8m0 0l-3-3m3 3l-3 3M4 20c7-1 9-6 13-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>DRIFT</span></button>
+            <button class="pedal pedal-brake" id="btnBrake" aria-label="Brake"><span class="pedal-word">BRAKE</span></button>
+            <button class="pedal pedal-gas" id="btnGas" aria-label="Gas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V6m0 0l-6 6m6-6l6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span>GAS</span></button>
+          </div>
+        </div>
+      </div>
+
+      <section id="title" class="overlay title is-hidden">
+        <div class="title-shade"></div>
+        <div class="title-content">
+          <div class="brand-row"><span class="brand-mark">A</span><span class="eyebrow">OPEN-WORLD DRIVING</span></div>
+          <h1 class="logo">AURELIA<span>.</span></h1>
+          <p class="tagline">Chase the sun along a living coast.</p>
+          <div class="title-actions">
+            <button id="btnStart" class="btn btn-primary"><span>START RACE</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13m0 0l-6-6m6 6l-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            <button id="btnFree" class="btn btn-ghost"><span>FREE ROAM</span></button>
+          </div>
+          <div class="title-meta"><span>3 RIVALS</span><i></i><span>8 CHECKPOINTS</span><i></i><span id="bestTime">BEST —</span></div>
+          <div class="settings-row">
+            <span class="settings-label">GRAPHICS</span>
+            <div class="seg" role="group" aria-label="Graphics quality">
+              <button type="button" class="seg-btn" data-quality="auto" aria-pressed="true">AUTO</button>
+              <button type="button" class="seg-btn" data-quality="performance" aria-pressed="false">PERFORMANCE</button>
+              <button type="button" class="seg-btn" data-quality="quality" aria-pressed="false">QUALITY</button>
+            </div>
+            <button type="button" class="fps-toggle" data-fps role="switch" aria-checked="false"><span class="fps-dot"></span>FPS COUNTER</button>
+          </div>
+        </div>
+        <div class="title-foot">
+          <span class="keys-hint" id="titleKeys">W A S D TO DRIVE · TOUCH CONTROLS ON MOBILE</span>
+          <button id="btnTech" class="text-btn">VIEW GRAPHICS STACK <span>+</span></button>
+        </div>
+      </section>
+
+      <section id="pause" class="overlay modal is-hidden">
+        <div class="modal-card">
+          <span class="eyebrow">PAUSED</span>
+          <h2>TAKE A BREATH</h2>
+          <p class="modal-sub">The coast will wait for you.</p>
+          <div class="settings-row">
+            <span class="settings-label">GRAPHICS</span>
+            <div class="seg" role="group" aria-label="Graphics quality">
+              <button type="button" class="seg-btn" data-quality="auto" aria-pressed="true">AUTO</button>
+              <button type="button" class="seg-btn" data-quality="performance" aria-pressed="false">PERFORMANCE</button>
+              <button type="button" class="seg-btn" data-quality="quality" aria-pressed="false">QUALITY</button>
+            </div>
+            <button type="button" class="fps-toggle" data-fps role="switch" aria-checked="false"><span class="fps-dot"></span>FPS COUNTER</button>
+          </div>
+          <div class="modal-actions">
+            <button id="btnResume" class="btn btn-primary"><span>RESUME</span></button>
+            <button id="btnRestartPause" class="btn btn-ghost"><span>RACE AGAIN</span></button>
+            <button id="btnExitPause" class="btn btn-text"><span>EXIT TO MENU</span></button>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="overlay modal is-hidden">
+        <div class="modal-card results-card">
+          <span class="eyebrow">RACE COMPLETE</span>
+          <h2 id="resPlace">1ST PLACE</h2>
+          <p id="resSub" class="modal-sub">You owned the coast road.</p>
+          <div class="res-stats">
+            <div><span>TIME</span><strong id="resTime">00:00.00</strong></div>
+            <div><span>TOP SPEED</span><strong id="resTop">0 <small>KM/H</small></strong></div>
+            <div><span>BEST</span><strong id="resBest">00:00.00</strong></div>
+          </div>
+          <div class="modal-actions row">
+            <button id="btnAgain" class="btn btn-primary"><span>RACE AGAIN</span></button>
+            <button id="btnRoam" class="btn btn-ghost"><span>FREE ROAM</span></button>
+          </div>
+        </div>
+      </section>
+
+      <aside id="techPanel" class="tech-panel is-hidden" aria-label="Graphics stack">
+        <div class="tech-head"><div><span class="eyebrow">12-LAYER RENDERER</span><h3>GRAPHICS STACK</h3></div><button id="techClose" class="icon-btn" aria-label="Close graphics panel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+        <ul id="techList" class="tech-list"></ul>
+        <div class="tech-foot"><span class="pulse-dot"></span> ALL EFFECTS ACTIVE IN REAL TIME</div>
+      </aside>
+
+      <div id="loading" class="loading">
+        <div class="loading-inner">
+          <span class="brand-mark big">A</span>
+          <div class="loading-logo">AURELIA</div>
+          <div id="loadingStatus" class="loading-status">WARMING UP THE SUNSET</div>
+          <div class="loading-bar"><i id="loadingBar"></i></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
