@@ -1,7 +1,8 @@
 // Instanced vegetation, rocks, buildings, lamps and small effect meshes.
-import { GeoBuilder, BOX_FACES, addBox, appendSmooth, cylinderY } from './geo.js';
+import { GeoBuilder, appendSmooth, BOX_FACES, addBox, cylinderY } from './geo.js';
 import { hash2, v3 } from './math.js';
 
+// ---------- instanced vegetation & rocks ----------
 export function buildCypress() {
   const b = new GeoBuilder();
   const trunk = cylinderY(0, 0, 0, 2.9, 0.29, 0.14, 7, false);
